@@ -135,7 +135,10 @@ namespace SourceGit.Views
         private void OnOpenSidebarRepository(object sender, RoutedEventArgs e)
         {
             if (sender is Button { DataContext: ViewModels.RepositoryNode node })
+            {
+                IsRepositorySidebarVisible = false;
                 App.GetLauncher().OpenRepositoryInTab(node, null);
+            }
         }
 
         private void OnToolBarPointerPressed(object sender, PointerPressedEventArgs e)
