@@ -80,8 +80,8 @@ namespace SourceGit.Models
 
         public static CommitGraph Generate(List<Commit> commits, bool firstParentOnlyEnabled, CommitGraphHighlighting highlighting, HashSet<string> highlightExtraCommits)
         {
-            const double unitWidth = 12;
-            const double halfWidth = 6;
+            const double unitWidth = 18;
+            const double halfWidth = unitWidth / 2;
             const double unitHeight = 1;
             const double halfHeight = 0.5;
 
