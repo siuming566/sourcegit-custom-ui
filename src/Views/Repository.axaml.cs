@@ -92,6 +92,11 @@ namespace SourceGit.Views
             UpdateLeftSidebarLayout();
         }
 
+        private void OnToolBarPointerPressed(object sender, PointerPressedEventArgs e)
+        {
+            this.FindAncestorOfType<ChromelessWindow>()?.BeginMoveWindow(sender, e);
+        }
+
         private async void OnOpenConfigure(object sender, RoutedEventArgs e)
         {
             if (DataContext is ViewModels.Repository repo)
