@@ -84,7 +84,11 @@ namespace SourceGit.ViewModels
             CollectVisiblePages(pages);
 
             var repos = new List<RepositoryNode>();
-            CollectVisibleRepository(repos, Preferences.Instance.RepositoryNodes);
+            foreach (var node in RepositoryNode.FindRepositories(Preferences.Instance.RepositoryNodes, _searchFilter))
+            {
+                if (!_opened.Contains(node.Id))
+                    repos.Add(node);
+            }
 
             var autoSelectPage = _selectedPage;
             var autoSelectRepo = _selectedRepo;
@@ -162,26 +166,6 @@ namespace SourceGit.ViewModels
                     page.Node.Name.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase) ||
                     (page.Node.IsRepository && page.Node.Id.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase)))
                     pages.Add(page);
-            }
-        }
-
-        private void CollectVisibleRepository(List<RepositoryNode> outs, List<RepositoryNode> nodes)
-        {
-            foreach (var node in nodes)
-            {
-                if (!node.IsRepository)
-                {
-                    CollectVisibleRepository(outs, node.SubNodes);
-                    continue;
-                }
-
-                if (_opened.Contains(node.Id))
-                    continue;
-
-                if (string.IsNullOrEmpty(_searchFilter) ||
-                    node.Id.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase) ||
-                    node.Name.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase))
-                    outs.Add(node);
             }
         }
 
