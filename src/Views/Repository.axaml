@@ -20,13 +20,30 @@
 
     <!-- Page Switcher -->
     <Grid Grid.Row="1" Grid.Column="0" Width="49" RowDefinitions="Auto,Auto,*,Auto,12">
-      <ToggleButton Classes="icon_button"
+      <ToggleButton Classes="repository_switcher"
                     Width="40" Height="42" Margin="4"
                     IsChecked="{Binding #ThisControl.IsRepositorySidebarVisible, Mode=TwoWay}"
                     ToolTip.Tip="{DynamicResource Text.PageTabBar.Welcome.Title}"
                     ToolTip.Placement="Right"
                     AutomationProperties.Name="{DynamicResource Text.PageTabBar.Welcome.Title}">
-        <Path Width="18" Height="18" Data="{StaticResource Icons.Bookmark}"/>
+        <ToggleButton.Styles>
+          <Style Selector="ToggleButton.repository_switcher">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+              <ControlTemplate>
+                <Border Background="{TemplateBinding Background}" CornerRadius="4">
+                  <ContentPresenter Content="{TemplateBinding Content}"
+                                    HorizontalContentAlignment="Center"
+                                    VerticalContentAlignment="Center"/>
+                </Border>
+              </ControlTemplate>
+            </Setter>
+          </Style>
+          <Style Selector="ToggleButton.repository_switcher:checked">
+            <Setter Property="Background" Value="#30888888"/>
+          </Style>
+        </ToggleButton.Styles>
+        <Path Width="18" Height="18" Fill="{DynamicResource Brush.FG1}" Data="{StaticResource Icons.Bookmark}"/>
       </ToggleButton>
       <ListBox Grid.Row="1" Background="Transparent" SelectedIndex="{Binding SelectedViewIndex, Mode=TwoWay}" SelectionMode="AlwaysSelected">
         <ListBox.Styles>
