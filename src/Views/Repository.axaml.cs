@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Linq;
 
@@ -150,11 +149,17 @@ namespace SourceGit.Views
         {
             var nodes = ViewModels.Preferences.Instance.RepositoryNodes;
             var filter = RepositorySearchBox.Text?.Trim();
-            var openRepositories = App.GetLauncher().Pages.Select(page => page.Data).OfType<ViewModels.Repository>();
-            var openByPath = openRepositories.ToDictionary(repo => repo.FullPath, StringComparer.Ordinal);
-            RepositoryList.ItemsSource = ViewModels.RepositoryNode.FindRepositories(nodes, filter)
-                .Select(node => new RepositorySidebarEntry(node, openByPath.GetValueOrDefault(node.Id)))
+            var openTabs = App.GetLauncher().Pages
+                .Where(page => page.Data is ViewModels.Repository && page.Node.MatchesSearch(filter))
+                .Select(page => new RepositorySidebarEntry(page.Node, (ViewModels.Repository)page.Data))
                 .ToList();
+            var openPaths = openTabs.Select(entry => entry.Node.Id).ToHashSet(StringComparer.Ordinal);
+
+            var savedRepositories = ViewModels.RepositoryNode.FindRepositories(nodes, filter)
+                .Where(node => !openPaths.Contains(node.Id))
+                .Select(node => new RepositorySidebarEntry(node, null));
+
+            RepositoryList.ItemsSource = openTabs.Concat(savedRepositories).ToList();
         }
 
         private void OnOpenSidebarRepository(object sender, RoutedEventArgs e)
