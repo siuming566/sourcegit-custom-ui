@@ -43,7 +43,10 @@
             <Setter Property="Background" Value="#30888888"/>
           </Style>
         </ToggleButton.Styles>
-        <Path Width="18" Height="18" Fill="{DynamicResource Brush.FG1}" Data="{StaticResource Icons.Bookmark}"/>
+        <Path Width="18" Height="18"
+              RenderTransform="translateX(2px)"
+              Fill="{DynamicResource Brush.FG1}"
+              Data="{StaticResource Icons.Bookmark}"/>
       </ToggleButton>
       <ListBox Grid.Row="1" Background="Transparent" SelectedIndex="{Binding SelectedViewIndex, Mode=TwoWay}" SelectionMode="AlwaysSelected">
         <ListBox.Styles>
