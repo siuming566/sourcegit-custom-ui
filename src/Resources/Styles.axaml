@@ -525,6 +525,9 @@
     <Setter Property="Foreground" Value="{DynamicResource Brush.FG1}"/>
     <Setter Property="Opacity" Value=".56"/>
   </Style>
+  <Style Selector="v|Repository TextBlock.group_header_label, v|Histories TextBlock.table_header, v|Histories TextBlock.tab_header, v|CommitDetail TextBlock.tab_header">
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
   <Style Selector="TextBlock.dropped">
     <Setter Property="TextDecorations" Value="Strikethrough"/>
   </Style>
