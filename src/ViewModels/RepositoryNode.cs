@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
@@ -89,6 +89,24 @@ namespace SourceGit.ViewModels
             get;
             set;
         } = [];
+
+        internal static IEnumerable<RepositoryNode> FindRepositories(List<RepositoryNode> nodes, string filter)
+        {
+            foreach (var node in nodes)
+            {
+                if (!node.IsRepository)
+                {
+                    foreach (var repo in FindRepositories(node.SubNodes, filter))
+                        yield return repo;
+                }
+                else if (string.IsNullOrEmpty(filter) ||
+                         node.Name.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
+                         node.Id.Contains(filter, StringComparison.OrdinalIgnoreCase))
+                {
+                    yield return node;
+                }
+            }
+        }
 
         public void Open()
         {
