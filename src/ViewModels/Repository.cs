@@ -433,8 +433,7 @@ namespace SourceGit.ViewModels
 
             foreach (var fullName in pinned)
             {
-                var branch = _branches.Find(x => x.IsLocal &&
-                    x.FullName.Equals(fullName, StringComparison.Ordinal));
+                var branch = _branches.Find(x => x.FullName.Equals(fullName, StringComparison.Ordinal));
                 if (branch == null)
                 {
                     stale.Add(fullName);
@@ -446,7 +445,7 @@ namespace SourceGit.ViewModels
                     continue;
 
                 nodes.Add(BranchTreeNode.Create(
-                    branch.Name,
+                    branch.FriendlyName,
                     branch.FullName,
                     branch,
                     branch.CommitterDate));
