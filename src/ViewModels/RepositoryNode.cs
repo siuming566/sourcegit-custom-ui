@@ -99,13 +99,18 @@ namespace SourceGit.ViewModels
                     foreach (var repo in FindRepositories(node.SubNodes, filter))
                         yield return repo;
                 }
-                else if (string.IsNullOrEmpty(filter) ||
-                         node.Name.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
-                         node.Id.Contains(filter, StringComparison.OrdinalIgnoreCase))
+                else if (node.MatchesSearch(filter))
                 {
                     yield return node;
                 }
             }
+        }
+
+        internal bool MatchesSearch(string filter)
+        {
+            return string.IsNullOrEmpty(filter) ||
+                Name.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
+                Id.Contains(filter, StringComparison.OrdinalIgnoreCase);
         }
 
         public void Open()
