@@ -697,18 +697,31 @@
                   </Style>
                 </ListBox.Styles>
                 <ListBox.ItemTemplate>
-                  <DataTemplate DataType="vm:RepositoryNode">
+                  <DataTemplate DataType="v:RepositorySidebarEntry">
                     <Button Classes="repository_row" Background="Transparent"
                             HorizontalAlignment="Stretch"
                             HorizontalContentAlignment="Stretch"
                             Padding="6,4" BorderThickness="0"
-                            AutomationProperties.Name="{Binding Name}"
-                            ToolTip.Tip="{Binding Id}"
+                            AutomationProperties.Name="{Binding Node.Name}"
+                            ToolTip.Tip="{Binding Node.Id}"
                             Click="OnOpenSidebarRepository">
-                      <Grid ColumnDefinitions="14,*">
-                        <v:Bookmark Width="12" Height="12" Value="{Binding Bookmark}"/>
+                      <Grid ColumnDefinitions="14,*,Auto">
+                        <v:Bookmark Width="12" Height="12" Value="{Binding Node.Bookmark}"/>
                         <TextBlock Grid.Column="1" Margin="4,0,0,0"
-                                   Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                   Text="{Binding Node.Name}" TextTrimming="CharacterEllipsis"/>
+                        <ContentControl Grid.Column="2" Content="{Binding OpenRepository}">
+                          <ContentControl.DataTemplates>
+                            <DataTemplate DataType="vm:Repository">
+                              <Border Margin="6,0,0,0" Height="18" CornerRadius="9" Padding="6,0"
+                                      Background="{DynamicResource Brush.FG1}" VerticalAlignment="Center"
+                                      IsVisible="{Binding LocalChangesCount, Converter={x:Static c:IntConverters.IsGreaterThanZero}}">
+                                <TextBlock Text="{Binding LocalChangesCount}"
+                                           FontFamily="{DynamicResource Fonts.Monospace}" FontSize="11"
+                                           Foreground="{DynamicResource Brush.Window}" VerticalAlignment="Center"/>
+                              </Border>
+                            </DataTemplate>
+                          </ContentControl.DataTemplates>
+                        </ContentControl>
                       </Grid>
                     </Button>
                   </DataTemplate>

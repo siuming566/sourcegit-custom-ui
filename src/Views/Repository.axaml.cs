@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.Linq;
 
 using Avalonia;
@@ -9,6 +11,8 @@ using Avalonia.VisualTree;
 
 namespace SourceGit.Views
 {
+    public sealed record RepositorySidebarEntry(ViewModels.RepositoryNode Node, ViewModels.Repository OpenRepository);
+
     public partial class Repository : UserControl
     {
         public static readonly DirectProperty<Repository, bool> IsCommitSearchPanelVisibleProperty =
@@ -113,10 +117,27 @@ namespace SourceGit.Views
         protected override void OnLoaded(RoutedEventArgs e)
         {
             base.OnLoaded(e);
+            if (App.GetLauncher() is { } launcher)
+                launcher.Pages.CollectionChanged += OnOpenRepositoryTabsChanged;
+
             if (_isRepositorySidebarVisible)
                 RefreshRepositoryList();
 
             UpdateLeftSidebarLayout();
+        }
+
+        protected override void OnUnloaded(RoutedEventArgs e)
+        {
+            if (App.GetLauncher() is { } launcher)
+                launcher.Pages.CollectionChanged -= OnOpenRepositoryTabsChanged;
+
+            base.OnUnloaded(e);
+        }
+
+        private void OnOpenRepositoryTabsChanged(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (_isRepositorySidebarVisible)
+                RefreshRepositoryList();
         }
 
         private void OnRepositorySearchChanged(object sender, TextChangedEventArgs e)
@@ -129,15 +150,19 @@ namespace SourceGit.Views
         {
             var nodes = ViewModels.Preferences.Instance.RepositoryNodes;
             var filter = RepositorySearchBox.Text?.Trim();
-            RepositoryList.ItemsSource = ViewModels.RepositoryNode.FindRepositories(nodes, filter).ToList();
+            var openRepositories = App.GetLauncher().Pages.Select(page => page.Data).OfType<ViewModels.Repository>();
+            var openByPath = openRepositories.ToDictionary(repo => repo.FullPath, StringComparer.Ordinal);
+            RepositoryList.ItemsSource = ViewModels.RepositoryNode.FindRepositories(nodes, filter)
+                .Select(node => new RepositorySidebarEntry(node, openByPath.GetValueOrDefault(node.Id)))
+                .ToList();
         }
 
         private void OnOpenSidebarRepository(object sender, RoutedEventArgs e)
         {
-            if (sender is Button { DataContext: ViewModels.RepositoryNode node })
+            if (sender is Button { DataContext: RepositorySidebarEntry entry })
             {
                 IsRepositorySidebarVisible = false;
-                App.GetLauncher().OpenRepositoryInTab(node, null);
+                App.GetLauncher().OpenRepositoryInTab(entry.Node, null);
             }
         }
 
