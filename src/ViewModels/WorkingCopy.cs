@@ -233,6 +233,17 @@ namespace SourceGit.ViewModels
             }
         }
 
+        public void SelectFirstVisibleChange()
+        {
+            if (SelectedUnstaged is { Count: > 0 } || SelectedStaged is { Count: > 0 })
+                return;
+
+            if (VisibleUnstaged is { Count: > 0 })
+                SelectedUnstaged = new(new[] { VisibleUnstaged[0] });
+            else if (VisibleStaged is { Count: > 0 })
+                SelectedStaged = new(new[] { VisibleStaged[0] });
+        }
+
         public object DetailContext
         {
             get => _detailContext;

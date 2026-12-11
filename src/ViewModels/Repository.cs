@@ -1488,7 +1488,15 @@ namespace SourceGit.ViewModels
                         return;
 
                     _workingCopy.SetData(changes);
-                    LocalChangesCount = changes.Count;
+                    if (LocalChangesCount != changes.Count)
+                    {
+                        LocalChangesCount = changes.Count;
+                        _histories.RefreshGraphRows();
+                    }
+                    else if (_histories.DetailContext == _workingCopy)
+                    {
+                        _workingCopy.SelectFirstVisibleChange();
+                    }
                     OnPropertyChanged(nameof(InProgressContext));
                     GetOwnerPage()?.ChangeDirtyState(Models.DirtyState.HasLocalChanges, changes.Count == 0);
                 });
