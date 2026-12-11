@@ -4,6 +4,7 @@ using System.IO;
 using System.Text;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
 
@@ -31,6 +32,16 @@ namespace SourceGit.Views
                 CreateChangeContextMenuByMultipleFolders(selection.Changes[0])?.Open(view);
             else
                 this.FindAncestorOfType<CommitDetail>()?.CreateChangeContextMenu(selection.Changes[0])?.Open(view);
+        }
+
+        private void OnChangeDoubleTapped(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is ViewModels.CommitDetail vm &&
+                sender is ChangeCollectionView { Selection: { HasFolder: false, Changes.Count: 1 } selection })
+            {
+                vm.OpenChangeInMergeTool(selection.Changes[0]);
+                e.Handled = true;
+            }
         }
 
         private async void OnChangeCollectionViewKeyDown(object sender, KeyEventArgs e)
