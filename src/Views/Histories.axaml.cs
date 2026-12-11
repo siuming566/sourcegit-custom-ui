@@ -160,6 +160,9 @@ namespace SourceGit.Views
                     commits.Add(c);
             }
 
+            if (commits.Count > 1)
+                commits.RemoveAll(commit => commit.IsWorkingTree);
+
             if (e.AddedItems.Count == 1)
             {
                 ScrollIntoView(e.AddedItems[0], null);
@@ -234,12 +237,13 @@ namespace SourceGit.Views
                 var builder = new StringBuilder();
                 foreach (var item in selected)
                 {
-                    if (item is Models.Commit commit)
+                    if (item is Models.Commit { IsWorkingTree: false } commit)
                         builder.Append(commit.SHA.AsSpan(0, 10)).Append(" - ").AppendLine(commit.Subject);
                 }
 
                 e.Handled = true;
-                await this.CopyTextAsync(builder.ToString());
+                if (builder.Length > 0)
+                    await this.CopyTextAsync(builder.ToString());
             }
 
             if (!e.Handled)
@@ -385,7 +389,7 @@ namespace SourceGit.Views
             if (CommitListContainer.SelectedItems is not { Count: 1 } selected)
                 return;
 
-            if (selected[0] is not Models.Commit { Parents.Count: > 0 } commit)
+            if (selected[0] is not Models.Commit { IsWorkingTree: false, Parents.Count: > 0 } commit)
                 return;
 
             if (commit.Parents.Count == 1)
@@ -428,7 +432,7 @@ namespace SourceGit.Views
             if (CommitListContainer.SelectedItems is not { Count: 1 } selected)
                 return;
 
-            if (selected[0] is not Models.Commit { Parents.Count: > 0 } commit)
+            if (selected[0] is not Models.Commit { IsWorkingTree: false, Parents.Count: > 0 } commit)
                 return;
 
             var children = new List<Models.Commit>();
@@ -790,8 +794,8 @@ namespace SourceGit.Views
 
         private void OnScrollToTopPointerPressed(object sender, PointerPressedEventArgs e)
         {
-            if (DataContext is ViewModels.Histories histories)
-                CommitListContainer.ScrollIntoView(histories.Commits[0], null);
+            if (DataContext is ViewModels.Histories { GraphRows.Count: > 0 } histories)
+                CommitListContainer.ScrollIntoView(histories.GraphRows[0], null);
         }
 
         private void OnCommitListContextRequested(object sender, ContextRequestedEventArgs e)
@@ -807,16 +811,16 @@ namespace SourceGit.Views
             var commits = new List<Models.Commit>();
             for (var i = selected.Count - 1; i >= 0; i--)
             {
-                if (selected[i] is Models.Commit c)
+                if (selected[i] is Models.Commit { IsWorkingTree: false } c)
                     commits.Add(c);
             }
 
-            if (selected.Count > 1)
+            if (commits.Count > 1)
             {
                 var menu = CreateContextMenuForMultipleCommits(repo, commits);
                 menu.Open(CommitListContainer);
             }
-            else if (selected.Count == 1)
+            else if (commits.Count == 1)
             {
                 var menu = CreateContextMenuForSingleCommit(repo, commits[0]);
                 menu.Open(CommitListContainer);
@@ -831,7 +835,7 @@ namespace SourceGit.Views
 
             if (DataContext is ViewModels.Histories histories &&
                 CommitListContainer.SelectedItems is { Count: 1 } &&
-                e.Source is Control { DataContext: Models.Commit c })
+                e.Source is Control { DataContext: Models.Commit { IsWorkingTree: false } c })
             {
                 if (histories.Bisect != null)
                 {
