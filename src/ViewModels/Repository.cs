@@ -98,6 +98,7 @@ namespace SourceGit.ViewModels
                     OnPropertyChanged(nameof(IsDashboardVisible));
                     OnPropertyChanged(nameof(IsWorkingCopyVisible));
                     OnPropertyChanged(nameof(IsStashesVisible));
+                    SelectInitialDashboardRow();
                 }
             }
         }
@@ -1533,10 +1534,23 @@ namespace SourceGit.ViewModels
                     {
                         _workingCopy.SelectFirstVisibleChange();
                     }
+                    _hasLoadedWorkingCopyStatus = true;
+                    SelectInitialDashboardRow();
                     OnPropertyChanged(nameof(InProgressContext));
                     GetOwnerPage()?.ChangeDirtyState(Models.DirtyState.HasLocalChanges, changes.Count == 0);
                 });
             }, token);
+        }
+
+        private void SelectInitialDashboardRow()
+        {
+            if (_hasInitializedDashboardSelection || !_hasLoadedWorkingCopyStatus || !IsDashboardVisible)
+                return;
+
+            _hasInitializedDashboardSelection = true;
+            if (_histories.SelectedCommits.Count == 0 &&
+                _histories.GraphRows is [{ IsWorkingTree: true } workingTree, ..])
+                _histories.SelectedCommits = [workingTree];
         }
 
         public void RefreshStashes()
@@ -2135,6 +2149,8 @@ namespace SourceGit.ViewModels
 
         private Models.Watcher _watcher = null;
         private Histories _histories = null;
+        private bool _hasLoadedWorkingCopyStatus;
+        private bool _hasInitializedDashboardSelection;
         private WorkingCopy _workingCopy = null;
         private StashesPage _stashesPage = null;
         private int _selectedViewIndex = 0;
