@@ -798,6 +798,12 @@ namespace SourceGit.Views
                 CommitListContainer.ScrollIntoView(histories.GraphRows[0], null);
         }
 
+        private void OnOpenLocalChanges(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button { DataContext: ViewModels.WorkingCopy workingCopy })
+                workingCopy.Repository.SelectedViewIndex = 1;
+        }
+
         private void OnWorkingCopyContextRequested(object sender, ContextRequestedEventArgs e)
         {
             this.FindAncestorOfType<Repository>()?.WorkingCopyView.OnChangeContextRequested(sender, e);

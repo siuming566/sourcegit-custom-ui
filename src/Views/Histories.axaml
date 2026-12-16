@@ -396,6 +396,14 @@
                                               Selection="{Binding SelectedStaged, Mode=TwoWay}"/>
                     </Grid>
                   </UniformGrid>
+                  <Button Classes="icon_button"
+                          Width="22" Height="22" Margin="0,0,4,0" Padding="0"
+                          HorizontalAlignment="Right" VerticalAlignment="Top"
+                          AutomationProperties.Name="{DynamicResource Text.WorkingCopy}"
+                          ToolTip.Tip="{DynamicResource Text.WorkingCopy}"
+                          Click="OnOpenLocalChanges">
+                    <Path Width="14" Height="14" Data="{StaticResource Icons.Changes}"/>
+                  </Button>
                   <GridSplitter Grid.Column="1" ResizeDirection="Columns" Focusable="False"
                                 Background="{DynamicResource Brush.Border0}"/>
                   <ContentControl Grid.Column="2" Content="{Binding DetailContext}">
