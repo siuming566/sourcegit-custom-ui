@@ -382,6 +382,7 @@
                                               ViewMode="{Binding Source={x:Static vm:Preferences.Instance}, Path=ChangeViewMode}"
                                               EnableCompactFolders="{Binding Source={x:Static vm:Preferences.Instance}, Path=EnableCompactFoldersInChangesTree}"
                                               Changes="{Binding VisibleUnstaged}"
+                                              ContextRequested="OnWorkingCopyContextRequested"
                                               Selection="{Binding SelectedUnstaged, Mode=TwoWay}"/>
                     </Grid>
                     <Grid RowDefinitions="Auto,*"
@@ -391,6 +392,7 @@
                                               ViewMode="{Binding Source={x:Static vm:Preferences.Instance}, Path=ChangeViewMode}"
                                               EnableCompactFolders="{Binding Source={x:Static vm:Preferences.Instance}, Path=EnableCompactFoldersInChangesTree}"
                                               Changes="{Binding VisibleStaged}"
+                                              ContextRequested="OnWorkingCopyContextRequested"
                                               Selection="{Binding SelectedStaged, Mode=TwoWay}"/>
                     </Grid>
                   </UniformGrid>

@@ -798,6 +798,11 @@ namespace SourceGit.Views
                 CommitListContainer.ScrollIntoView(histories.GraphRows[0], null);
         }
 
+        private void OnWorkingCopyContextRequested(object sender, ContextRequestedEventArgs e)
+        {
+            this.FindAncestorOfType<Repository>()?.WorkingCopyView.OnChangeContextRequested(sender, e);
+        }
+
         private void OnCommitListContextRequested(object sender, ContextRequestedEventArgs e)
         {
             var repoView = this.FindAncestorOfType<Repository>();
