@@ -1,3 +1,18 @@
+> **Note:** This is a personal custom-UI fork of [SourceGit](https://github.com/sourcegit-scm/sourcegit) (currently based on `2026.25`, branch `custom-ui`).
+
+## What's Changed in This Fork
+
+- **Uncommitted Changes in Commit Graph:** Shows an **Uncommitted Changes (n)** row at the top of the commit history when the working tree is dirty, auto-selects it on first load, and includes staged/unstaged file menus plus a **Local Changes** shortcut.
+- **External Diff on Double-Click:** Double-clicking a file in commit details opens its diff in the configured external diff tool.
+- **Repositories Quick Switcher:** Click the bookmark icon above Dashboard for a searchable, single-click repository list ordered by open tabs (with uncommitted-file counts).
+- **Pinned Branches:** Pin or unpin local and remote branches so they stay visible under **Pinned Branches** during search and remain in the commit graph even when their group is hidden.
+- **Layout & Typography:** Toolbar actions align with the branch-tree divider; commit graph lane spacing is widened by 50%; headings and tabs use semibold sentence case.
+- **Faster Startup:** Defers `git --version`, external tool discovery, inactive tab restoration, and background repository refreshes until after the window opens.
+
+Prebuilt Windows x64 (NativeAOT) binaries are available on the [Releases](https://github.com/siuming566/sourcegit-custom-ui/releases) page.
+
+---
+
 # SourceGit - Opensource Git GUI client.
 
 [![stars](https://img.shields.io/github/stars/sourcegit-org/sourcegit.svg)](https://github.com/sourcegit-org/sourcegit/stargazers)
