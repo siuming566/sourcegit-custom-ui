@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading.Tasks;
 
 using Avalonia.Collections;
 using Avalonia.Threading;
@@ -53,6 +54,7 @@ namespace SourceGit.ViewModels
             Pages = new AvaloniaList<LauncherPage>();
             AddNewTab();
 
+            _restoringStartup = true;
             var repos = ActiveWorkspace.Repositories.ToArray();
             foreach (var repo in repos)
                 OpenRepositoryInTab(repo, null);
@@ -68,7 +70,22 @@ namespace SourceGit.ViewModels
                     ActivePage = Pages[0];
             }
 
+            _restoringStartup = false;
             PostActivePageChanged();
+        }
+
+        public async void StartInitialRefreshes()
+        {
+            _initialRefreshesStarted = true;
+            if (_activePage?.Data is Repository active)
+                active.RefreshInitial();
+
+            foreach (var page in new System.Collections.Generic.List<LauncherPage>(Pages))
+            {
+                await Task.Delay(100);
+                if (Pages.Contains(page) && page.Data is Repository repo)
+                    repo.RefreshInitial();
+            }
         }
 
         public bool TryOpenRepositoryFromPath(string repo)
@@ -336,7 +353,7 @@ namespace SourceGit.ViewModels
                 node.LoadMinimalInfo(gitDir);
 
             var repo = new Repository(isBare, node.Id, gitDir);
-            repo.Open();
+            repo.Open(_restoringStartup);
 
             if (page == null)
             {
@@ -521,9 +538,14 @@ namespace SourceGit.ViewModels
             if (_activePage is { Data: Repository repo })
                 _activeWorkspace.ActiveIdx = _activeWorkspace.Repositories.IndexOf(repo.FullPath);
 
+            if (!_restoringStartup && _initialRefreshesStarted && _activePage?.Data is Repository selected)
+                selected.RefreshInitial();
+
             CommandPalette = null;
         }
 
+        private bool _restoringStartup;
+        private bool _initialRefreshesStarted;
         private Workspace _activeWorkspace;
         private LauncherPage _activePage;
         private bool _ignoreIndexChange;

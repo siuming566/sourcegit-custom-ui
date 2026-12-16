@@ -183,6 +183,11 @@ namespace SourceGit.Native
             ExternalTools = _backend.FindExternalTools();
         }
 
+        public static List<Models.ExternalTool> FindExternalTools()
+        {
+            return _backend.FindExternalTools();
+        }
+
         public static void SetupForWindow(Window window)
         {
             _backend.SetupWindow(window);
