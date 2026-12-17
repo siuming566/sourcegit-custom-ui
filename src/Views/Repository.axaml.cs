@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Specialized;
+using System.Linq;
 
 using Avalonia;
 using Avalonia.Controls;
@@ -8,6 +10,8 @@ using Avalonia.VisualTree;
 
 namespace SourceGit.Views
 {
+    public sealed record RepositorySidebarEntry(ViewModels.RepositoryNode Node, ViewModels.Repository OpenRepository);
+
     public partial class Repository : UserControl
     {
         public static readonly DirectProperty<Repository, bool> IsCommitSearchPanelVisibleProperty =
@@ -46,6 +50,29 @@ namespace SourceGit.Views
             }
         }
 
+        public static readonly DirectProperty<Repository, bool> IsRepositorySidebarVisibleProperty =
+            AvaloniaProperty.RegisterDirect<Repository, bool>(
+                nameof(IsRepositorySidebarVisible),
+                static o => o.IsRepositorySidebarVisible,
+                static (o, v) => o.IsRepositorySidebarVisible = v);
+
+        public bool IsRepositorySidebarVisible
+        {
+            get => _isRepositorySidebarVisible;
+            set
+            {
+                if (SetAndRaise(IsRepositorySidebarVisibleProperty, ref _isRepositorySidebarVisible, value))
+                {
+                    CalculateSidebarWidth();
+                    if (value)
+                    {
+                        RefreshRepositoryList();
+                        RepositorySearchBox.Focus();
+                    }
+                }
+            }
+        }
+
         public static readonly DirectProperty<Repository, double> SidebarMinWidthProperty =
             AvaloniaProperty.RegisterDirect<Repository, double>(
                 nameof(SidebarMinWidth),
@@ -72,9 +99,9 @@ namespace SourceGit.Views
                 if (SetAndRaise(SidebarWidthProperty, ref _sidebarWidth, value))
                 {
                     var layout = ViewModels.Preferences.Instance.Layout;
-                    if (_isCommitSearchPanelVisible)
+                    if (_isCommitSearchPanelVisible && !_isRepositorySidebarVisible)
                         layout.RepositorySearchCommitWidth = value.Value;
-                    else if (_isNormalSidebarVisible)
+                    else if (_isNormalSidebarVisible || _isRepositorySidebarVisible)
                         layout.RepositorySidebarWidth = value.Value;
                 }
             }
@@ -89,7 +116,64 @@ namespace SourceGit.Views
         protected override void OnLoaded(RoutedEventArgs e)
         {
             base.OnLoaded(e);
+            if (App.GetLauncher() is { } launcher)
+                launcher.Pages.CollectionChanged += OnOpenRepositoryTabsChanged;
+
+            if (_isRepositorySidebarVisible)
+                RefreshRepositoryList();
+
             UpdateLeftSidebarLayout();
+        }
+
+        protected override void OnUnloaded(RoutedEventArgs e)
+        {
+            if (App.GetLauncher() is { } launcher)
+                launcher.Pages.CollectionChanged -= OnOpenRepositoryTabsChanged;
+
+            base.OnUnloaded(e);
+        }
+
+        private void OnOpenRepositoryTabsChanged(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (_isRepositorySidebarVisible)
+                RefreshRepositoryList();
+        }
+
+        private void OnRepositorySearchChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_isRepositorySidebarVisible)
+                RefreshRepositoryList();
+        }
+
+        private void RefreshRepositoryList()
+        {
+            var nodes = ViewModels.Preferences.Instance.RepositoryNodes;
+            var filter = RepositorySearchBox.Text?.Trim();
+            var openTabs = App.GetLauncher().Pages
+                .Where(page => page.Data is ViewModels.Repository && page.Node.MatchesSearch(filter))
+                .Select(page => new RepositorySidebarEntry(page.Node, (ViewModels.Repository)page.Data))
+                .ToList();
+            var openPaths = openTabs.Select(entry => entry.Node.Id).ToHashSet(StringComparer.Ordinal);
+
+            var savedRepositories = ViewModels.RepositoryNode.FindRepositories(nodes, filter)
+                .Where(node => !openPaths.Contains(node.Id))
+                .Select(node => new RepositorySidebarEntry(node, null));
+
+            RepositoryList.ItemsSource = openTabs.Concat(savedRepositories).ToList();
+        }
+
+        private void OnOpenSidebarRepository(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button { DataContext: RepositorySidebarEntry entry })
+            {
+                IsRepositorySidebarVisible = false;
+                App.GetLauncher().OpenRepositoryInTab(entry.Node, null);
+            }
+        }
+
+        private void OnToolBarPointerPressed(object sender, PointerPressedEventArgs e)
+        {
+            this.FindAncestorOfType<ChromelessWindow>()?.BeginMoveWindow(sender, e);
         }
 
         private async void OnOpenConfigure(object sender, RoutedEventArgs e)
@@ -550,12 +634,12 @@ namespace SourceGit.Views
         private void CalculateSidebarWidth()
         {
             var layout = ViewModels.Preferences.Instance.Layout;
-            if (_isCommitSearchPanelVisible)
+            if (_isCommitSearchPanelVisible && !_isRepositorySidebarVisible)
             {
                 SidebarMinWidth = 200;
                 SidebarWidth = new GridLength(layout.RepositorySearchCommitWidth, GridUnitType.Pixel);
             }
-            else if (_isNormalSidebarVisible)
+            else if (_isNormalSidebarVisible || _isRepositorySidebarVisible)
             {
                 SidebarMinWidth = 200;
                 SidebarWidth = new GridLength(layout.RepositorySidebarWidth, GridUnitType.Pixel);
@@ -567,6 +651,7 @@ namespace SourceGit.Views
             }
         }
 
+        private bool _isRepositorySidebarVisible;
         private bool _isNormalSidebarVisible = true;
         private bool _isCommitSearchPanelVisible = false;
         private double _sidebarMinWidth = 200;
