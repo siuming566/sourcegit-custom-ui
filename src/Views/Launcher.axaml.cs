@@ -83,7 +83,9 @@ namespace SourceGit.Views
 
             Avalonia.Threading.Dispatcher.UIThread.Post(async () =>
             {
-                (DataContext as ViewModels.Launcher)?.StartInitialRefreshes();
+                if (DataContext is ViewModels.Launcher launcher)
+                    _ = launcher.StartInitialRefreshes();
+
                 Native.OS.ExternalTools = await System.Threading.Tasks.Task.Run(Native.OS.FindExternalTools);
             }, Avalonia.Threading.DispatcherPriority.Background);
 
