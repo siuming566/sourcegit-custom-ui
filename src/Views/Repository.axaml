@@ -956,7 +956,7 @@
 
               <!-- Local Changes Page -->
               <Border IsVisible="{Binding IsWorkingCopyVisible, Mode=OneWay}" PropertyChanged="OnRightPagePropertyChanged">
-                <v:WorkingCopy DataContext="{Binding WorkingCopy, Mode=OneWay}"/>
+                <v:WorkingCopy x:Name="WorkingCopyView" DataContext="{Binding WorkingCopy, Mode=OneWay}"/>
               </Border>
 
               <!-- Stashes Page -->

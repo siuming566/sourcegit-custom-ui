@@ -112,10 +112,40 @@ namespace SourceGit.ViewModels
             get => _commits;
             set
             {
-                GenerateGraph(value);
                 if (SetProperty(ref _commits, value))
-                    PostCommitsChanged();
+                    RefreshGraphRows();
             }
+        }
+
+        public List<Models.Commit> GraphRows
+        {
+            get => _graphRows;
+            private set => SetProperty(ref _graphRows, value);
+        }
+
+        public void RefreshGraphRows()
+        {
+            var previousSelection = _selectedCommits;
+            var rows = _commits;
+            if (_repo.LocalChangesCount > 0)
+            {
+                var head = _commits.Find(commit => commit.IsCurrentHead);
+                rows =
+                [
+                    new Models.Commit
+                    {
+                        IsWorkingTree = true,
+                        IsMerged = true,
+                        Subject = App.Text("Histories.UncommittedChanges", _repo.LocalChangesCount),
+                        Parents = head == null ? [] : [head.SHA],
+                    },
+                    .. _commits,
+                ];
+            }
+
+            GenerateGraph(rows);
+            GraphRows = rows;
+            PostCommitsChanged(previousSelection);
         }
 
         public Models.CommitGraph Graph
@@ -132,7 +162,7 @@ namespace SourceGit.ViewModels
                 if (_repo.UIStates.GraphHighlighting != value)
                 {
                     _repo.UIStates.GraphHighlighting = value;
-                    GenerateGraph(_commits);
+                    GenerateGraph(GraphRows);
                 }
             }
         }
@@ -494,23 +524,23 @@ namespace SourceGit.ViewModels
             DetailContext = new RevisionCompare(_repo, commit, null);
         }
 
-        private void PostCommitsChanged()
+        private void PostCommitsChanged(List<Models.Commit> previousSelection)
         {
-            if (_selectedCommits.Count == 0)
+            if (previousSelection.Count == 0)
                 return;
 
-            if (_commits.Count == 0 || _selectedCommits.Count > 20)
+            if (GraphRows.Count == 0 || previousSelection.Count > 20)
             {
                 SelectedCommits = [];
                 return;
             }
 
             var set = new HashSet<string>();
-            foreach (var c in _selectedCommits)
+            foreach (var c in previousSelection)
                 set.Add(c.SHA);
 
             var selected = new List<Models.Commit>();
-            foreach (var c in _commits)
+            foreach (var c in GraphRows)
             {
                 if (set.Contains(c.SHA))
                 {
@@ -537,16 +567,24 @@ namespace SourceGit.ViewModels
             else if (_selectedCommits.Count == 1)
             {
                 var c = _selectedCommits[0];
-                if (_isSearchingCommits)
+                if (c.IsWorkingTree)
                 {
-                    if (_searchCommitContext.Selected == null || !_searchCommitContext.Selected.SHA.Equals(c.SHA, StringComparison.Ordinal))
-                        _searchCommitContext.Selected = _searchCommitContext.Results?.Find(x => x.SHA.Equals(c.SHA, StringComparison.Ordinal));
+                    _searchCommitContext.Selected = null;
+                    _repo.WorkingCopy.SelectFirstVisibleChange();
+                    IsCollapseDetails = false;
+                    DetailContext = _repo.WorkingCopy;
                 }
-
-                if (_detailContext is CommitDetail detail)
-                    detail.Commit = c;
                 else
-                    DetailContext = new CommitDetail(_repo, _commitDetailSharedData) { Commit = c };
+                {
+                    if (_isSearchingCommits &&
+                        (_searchCommitContext.Selected == null || !_searchCommitContext.Selected.SHA.Equals(c.SHA, StringComparison.Ordinal)))
+                        _searchCommitContext.Selected = _searchCommitContext.Results?.Find(x => x.SHA.Equals(c.SHA, StringComparison.Ordinal));
+
+                    if (_detailContext is CommitDetail detail)
+                        detail.Commit = c;
+                    else
+                        DetailContext = new CommitDetail(_repo, _commitDetailSharedData) { Commit = c };
+                }
             }
             else if (_selectedCommits.Count == 2)
             {
@@ -564,7 +602,7 @@ namespace SourceGit.ViewModels
             }
 
             if (_repo.UIStates.GraphHighlighting >= Models.CommitGraphHighlighting.SelectedCommitsOnly)
-                GenerateGraph(_commits);
+                GenerateGraph(GraphRows);
         }
 
         private void GenerateGraph(List<Models.Commit> commits)
@@ -588,6 +626,7 @@ namespace SourceGit.ViewModels
         private CommitDetailSharedData _commitDetailSharedData = null;
         private bool _isLoading = true;
         private List<Models.Commit> _commits = [];
+        private List<Models.Commit> _graphRows = [];
         private Models.CommitGraph _graph = null;
         private List<Models.Commit> _selectedCommits = [];
         private Models.Bisect _bisect = null;

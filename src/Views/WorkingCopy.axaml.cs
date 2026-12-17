@@ -40,24 +40,17 @@ namespace SourceGit.Views
             e.Handled = true;
         }
 
-        private void OnUnstagedContextRequested(object sender, ContextRequestedEventArgs e)
+        internal void OnChangeContextRequested(object sender, ContextRequestedEventArgs e)
         {
-            if (DataContext is ViewModels.WorkingCopy { Repository: { } repo, SelectedUnstaged: { Count: > 0 } selection } vm)
-            {
-                var menu = CreateContextMenuForUnstagedChanges(repo, vm, selection);
-                menu?.Open(sender as Control);
-                e.Handled = true;
-            }
-        }
+            if (sender is not ChangeCollectionView { Selection: { Count: > 0 } selection } view ||
+                DataContext is not ViewModels.WorkingCopy { Repository: { } repo } vm)
+                return;
 
-        private void OnStagedContextRequested(object sender, ContextRequestedEventArgs e)
-        {
-            if (DataContext is ViewModels.WorkingCopy { Repository: { } repo, SelectedStaged: { Count: > 0 } selection } vm)
-            {
-                var menu = CreateContextMenuForStagedChanges(repo, vm, selection);
-                menu?.Open(sender as Control);
-                e.Handled = true;
-            }
+            var menu = view.IsUnstagedChange
+                ? CreateContextMenuForUnstagedChanges(repo, vm, selection, view)
+                : CreateContextMenuForStagedChanges(repo, vm, selection, view);
+            menu?.Open(view);
+            e.Handled = true;
         }
 
         private async void OnUnstagedChangeDoubleTapped(object _, RoutedEventArgs e)
@@ -289,7 +282,7 @@ namespace SourceGit.Views
             e.Handled = true;
         }
 
-        private ContextMenu CreateContextMenuForUnstagedChanges(ViewModels.Repository repo, ViewModels.WorkingCopy vm, ViewModels.ChangeSelection selection)
+        private ContextMenu CreateContextMenuForUnstagedChanges(ViewModels.Repository repo, ViewModels.WorkingCopy vm, ViewModels.ChangeSelection selection, ChangeCollectionView view)
         {
             var changes = selection.Changes;
             var menu = new ContextMenu();
@@ -414,7 +407,7 @@ namespace SourceGit.Views
                     stage.Tag = "Enter/Space";
                     stage.Click += async (_, e) =>
                     {
-                        var next = UnstagedChangesView.GetNextChangeWithoutSelection();
+                        var next = view.GetNextChangeWithoutSelection();
                         await vm.StageChangesAsync(changes, next);
                         e.Handled = true;
                     };
@@ -425,7 +418,7 @@ namespace SourceGit.Views
                     discard.Tag = "Back/Delete";
                     discard.Click += (_, e) =>
                     {
-                        var next = UnstagedChangesView.GetNextChangeWithoutSelection();
+                        var next = view.GetNextChangeWithoutSelection();
                         vm.Discard(changes, next);
                         e.Handled = true;
                     };
@@ -821,7 +814,7 @@ namespace SourceGit.Views
                 stage.Tag = "Enter/Space";
                 stage.Click += async (_, e) =>
                 {
-                    var next = UnstagedChangesView.GetNextChangeWithoutSelection();
+                    var next = view.GetNextChangeWithoutSelection();
                     await vm.StageChangesAsync(changes, next);
                     e.Handled = true;
                 };
@@ -832,7 +825,7 @@ namespace SourceGit.Views
                 discard.Tag = "Back/Delete";
                 discard.Click += (_, e) =>
                 {
-                    var next = UnstagedChangesView.GetNextChangeWithoutSelection();
+                    var next = view.GetNextChangeWithoutSelection();
                     vm.Discard(changes, next);
                     e.Handled = true;
                 };
@@ -939,7 +932,7 @@ namespace SourceGit.Views
             return menu;
         }
 
-        public ContextMenu CreateContextMenuForStagedChanges(ViewModels.Repository repo, ViewModels.WorkingCopy vm, ViewModels.ChangeSelection selection)
+        private ContextMenu CreateContextMenuForStagedChanges(ViewModels.Repository repo, ViewModels.WorkingCopy vm, ViewModels.ChangeSelection selection, ChangeCollectionView view)
         {
             var changes = selection.Changes;
             var menu = new ContextMenu();
@@ -1025,7 +1018,7 @@ namespace SourceGit.Views
                 unstage.Tag = "Enter/Space";
                 unstage.Click += async (_, e) =>
                 {
-                    var next = StagedChangesView.GetNextChangeWithoutSelection();
+                    var next = view.GetNextChangeWithoutSelection();
                     await vm.UnstageChangesAsync(changes, next);
                     e.Handled = true;
                 };
@@ -1240,7 +1233,7 @@ namespace SourceGit.Views
                 unstage.Tag = "Enter/Space";
                 unstage.Click += async (_, e) =>
                 {
-                    var next = StagedChangesView.GetNextChangeWithoutSelection();
+                    var next = view.GetNextChangeWithoutSelection();
                     await vm.UnstageChangesAsync(changes, next);
                     e.Handled = true;
                 };
