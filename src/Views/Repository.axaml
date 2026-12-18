@@ -695,6 +695,13 @@
                   <Style Selector="Button.repository_row /template/ ContentPresenter#PART_ContentPresenter">
                     <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
                   </Style>
+                  <Style Selector="TextBlock.unopened">
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.FG2}"/>
+                    <Setter Property="FontStyle" Value="Italic"/>
+                  </Style>
+                  <Style Selector="v|Bookmark.unopened">
+                    <Setter Property="Opacity" Value="0.6"/>
+                  </Style>
                 </ListBox.Styles>
                 <ListBox.ItemTemplate>
                   <DataTemplate DataType="v:RepositorySidebarEntry">
@@ -706,19 +713,30 @@
                             ToolTip.Tip="{Binding Node.Id}"
                             Click="OnOpenSidebarRepository">
                       <Grid ColumnDefinitions="14,*,Auto">
-                        <v:Bookmark Width="12" Height="12" Value="{Binding Node.Bookmark}"/>
+                        <v:Bookmark Width="12" Height="12"
+                                    Value="{Binding Node.Bookmark}"
+                                    Classes.unopened="{Binding !IsOpen}"/>
                         <TextBlock Grid.Column="1" Margin="4,0,0,0"
-                                   Text="{Binding Node.Name}" TextTrimming="CharacterEllipsis"/>
+                                   Text="{Binding Node.Name}" TextTrimming="CharacterEllipsis"
+                                   Classes.unopened="{Binding !IsOpen}"/>
                         <ContentControl Grid.Column="2" Content="{Binding OpenRepository}">
                           <ContentControl.DataTemplates>
                             <DataTemplate DataType="vm:Repository">
-                              <Border Margin="6,0,0,0" Height="18" CornerRadius="9" Padding="6,0"
-                                      Background="{DynamicResource Brush.FG1}" VerticalAlignment="Center"
-                                      IsVisible="{Binding LocalChangesCount, Converter={x:Static c:IntConverters.IsGreaterThanZero}}">
-                                <TextBlock Text="{Binding LocalChangesCount}"
-                                           FontFamily="{DynamicResource Fonts.Monospace}" FontSize="11"
-                                           Foreground="{DynamicResource Brush.Window}" VerticalAlignment="Center"/>
-                              </Border>
+                              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Margin="6,0,0,0" Height="18" CornerRadius="9" Padding="6,0"
+                                        Background="{DynamicResource Brush.FG1}" VerticalAlignment="Center"
+                                        IsVisible="{Binding LocalChangesCount, Converter={x:Static c:IntConverters.IsGreaterThanZero}}">
+                                  <TextBlock Text="{Binding LocalChangesCount}"
+                                             FontFamily="{DynamicResource Fonts.Monospace}" FontSize="11"
+                                             Foreground="{DynamicResource Brush.Window}" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Margin="6,0,0,0"
+                                           FontFamily="{DynamicResource Fonts.Monospace}"
+                                           FontSize="12"
+                                           VerticalAlignment="Center"
+                                           Text="{Binding CurrentBranch?.TrackStatusDescription, Mode=OneWay}"
+                                           IsVisible="{Binding CurrentBranch?.IsTrackStatusVisible, TargetNullValue=False, Mode=OneWay}"/>
+                              </StackPanel>
                             </DataTemplate>
                           </ContentControl.DataTemplates>
                         </ContentControl>

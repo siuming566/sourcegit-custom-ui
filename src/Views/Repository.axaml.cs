@@ -10,7 +10,10 @@ using Avalonia.VisualTree;
 
 namespace SourceGit.Views
 {
-    public sealed record RepositorySidebarEntry(ViewModels.RepositoryNode Node, ViewModels.Repository OpenRepository);
+    public sealed record RepositorySidebarEntry(ViewModels.RepositoryNode Node, ViewModels.Repository OpenRepository)
+    {
+        public bool IsOpen => OpenRepository != null;
+    }
 
     public partial class Repository : UserControl
     {
