@@ -119,12 +119,14 @@
               VerticalAlignment="Stretch"
               DoubleTapped="MaximizeOrRestoreWindow"
               PointerPressed="BeginMoveWindow">
-        <Path Width="13" Height="13"
-              Margin="0,3,0,0"
-              VerticalAlignment="Center"
-              HorizontalAlignment="Center"
-              Fill="{DynamicResource Brush.FG2}"
-              Data="{StaticResource Icons.Window.Move}"/>
+        <Border Height="30" VerticalAlignment="Bottom">
+          <Path Width="13" Height="13"
+                Margin="0,3,0,0"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Center"
+                Fill="{DynamicResource Brush.FG2}"
+                Data="{StaticResource Icons.Window.Move}"/>
+        </Border>
       </Border>
 
       <!-- Pages Tabs -->
