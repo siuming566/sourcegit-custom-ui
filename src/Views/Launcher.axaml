@@ -121,7 +121,7 @@
               PointerPressed="BeginMoveWindow">
         <Border Height="30" VerticalAlignment="Bottom">
           <Path Width="13" Height="13"
-                Margin="0,3,0,0"
+                Margin="0,3,5,2"
                 VerticalAlignment="Center"
                 HorizontalAlignment="Center"
                 Fill="{DynamicResource Brush.FG2}"
