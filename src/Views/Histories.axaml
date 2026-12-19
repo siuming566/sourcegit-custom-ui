@@ -383,6 +383,7 @@
                                               EnableCompactFolders="{Binding Source={x:Static vm:Preferences.Instance}, Path=EnableCompactFoldersInChangesTree}"
                                               Changes="{Binding VisibleUnstaged}"
                                               ContextRequested="OnWorkingCopyContextRequested"
+                                              ChangeDoubleTapped="OnWorkingCopyChangeDoubleTapped"
                                               Selection="{Binding SelectedUnstaged, Mode=TwoWay}"/>
                     </Grid>
                     <Grid RowDefinitions="Auto,*"
@@ -393,6 +394,7 @@
                                               EnableCompactFolders="{Binding Source={x:Static vm:Preferences.Instance}, Path=EnableCompactFoldersInChangesTree}"
                                               Changes="{Binding VisibleStaged}"
                                               ContextRequested="OnWorkingCopyContextRequested"
+                                              ChangeDoubleTapped="OnWorkingCopyChangeDoubleTapped"
                                               Selection="{Binding SelectedStaged, Mode=TwoWay}"/>
                     </Grid>
                   </UniformGrid>
