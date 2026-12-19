@@ -216,6 +216,41 @@ namespace SourceGit.ViewModels
             new Commands.DiffTool(_repo.FullPath, new Models.DiffOption(_commit, c)).Open();
         }
 
+        public async Task OpenChangeOnDoubleClickAsync(Models.Change c)
+        {
+            if (_commit == null || c == null)
+                return;
+
+            var isDeleted = c.Index == Models.ChangeState.Deleted;
+            if (isDeleted && _commit.Parents.Count == 0)
+            {
+                OpenChangeInMergeTool(c);
+                return;
+            }
+
+            var revision = isDeleted ? _commit.Parents[0] : _commit.SHA;
+            var path = isDeleted && !string.IsNullOrEmpty(c.OriginalPath) ? c.OriginalPath : c.Path;
+
+            var isBinary = await new Commands.IsBinary(_repo.FullPath, revision, path)
+                .GetResultAsync()
+                .ConfigureAwait(false);
+
+            if (!isBinary)
+            {
+                isBinary = await new Commands.IsLFSFiltered(_repo.FullPath, revision, path)
+                    .GetResultAsync()
+                    .ConfigureAwait(false);
+            }
+
+            if (isBinary)
+            {
+                await OpenRevisionFileAtAsync(revision, path, null).ConfigureAwait(false);
+                return;
+            }
+
+            OpenChangeInMergeTool(c);
+        }
+
         public async Task SaveChangesAsPatchAsync(List<Models.Change> changes, string saveTo)
         {
             if (_commit == null)
@@ -427,15 +462,21 @@ namespace SourceGit.ViewModels
             }
         }
 
-        public async Task OpenRevisionFileAsync(string file, Models.ExternalTool tool)
+        public Task OpenRevisionFileAsync(string file, Models.ExternalTool tool)
+        {
+            return OpenRevisionFileAtAsync(_commit.SHA, file, tool);
+        }
+
+        private async Task OpenRevisionFileAtAsync(string revision, string file, Models.ExternalTool tool)
         {
             var fullPath = Native.OS.GetAbsPath(_repo.FullPath, file);
             var fileName = Path.GetFileNameWithoutExtension(fullPath) ?? "";
             var fileExt = Path.GetExtension(fullPath) ?? "";
-            var tmpFile = Path.Combine(Path.GetTempPath(), $"{fileName}~{_commit.SHA.AsSpan(0, 10)}{fileExt}");
+            var shortRev = revision.Length >= 10 ? revision[..10] : revision;
+            var tmpFile = Path.Combine(Path.GetTempPath(), $"{fileName}~{shortRev}{fileExt}");
 
             await Commands.SaveRevisionFile
-                .RunAsync(_repo.FullPath, _commit.SHA, file, tmpFile)
+                .RunAsync(_repo.FullPath, revision, file, tmpFile)
                 .ConfigureAwait(false);
 
             if (tool == null)

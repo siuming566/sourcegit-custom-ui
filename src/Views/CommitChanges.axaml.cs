@@ -34,13 +34,13 @@ namespace SourceGit.Views
                 this.FindAncestorOfType<CommitDetail>()?.CreateChangeContextMenu(selection.Changes[0])?.Open(view);
         }
 
-        private void OnChangeDoubleTapped(object sender, RoutedEventArgs e)
+        private async void OnChangeDoubleTapped(object sender, RoutedEventArgs e)
         {
             if (DataContext is ViewModels.CommitDetail vm &&
                 sender is ChangeCollectionView { Selection: { HasFolder: false, Changes.Count: 1 } selection })
             {
-                vm.OpenChangeInMergeTool(selection.Changes[0]);
                 e.Handled = true;
+                await vm.OpenChangeOnDoubleClickAsync(selection.Changes[0]);
             }
         }
 
