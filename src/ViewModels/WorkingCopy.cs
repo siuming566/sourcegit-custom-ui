@@ -589,6 +589,48 @@ namespace SourceGit.ViewModels
             new Commands.DiffTool(_repo.FullPath, new Models.DiffOption(change, isUnstaged)).Open();
         }
 
+        public async Task OpenChangeOnDoubleClickAsync(Models.Change change, bool isUnstaged)
+        {
+            if (change == null || change.IsConflicted)
+                return;
+
+            var opt = new Models.DiffOption(change, isUnstaged);
+            var isBinary = await new Commands.IsBinary(_repo.FullPath, opt)
+                .GetResultAsync()
+                .ConfigureAwait(false);
+
+            if (!isBinary)
+            {
+                isBinary = await new Commands.IsLFSFiltered(_repo.FullPath, change.Path)
+                    .GetResultAsync()
+                    .ConfigureAwait(false);
+            }
+
+            if (isBinary)
+            {
+                var fullPath = Native.OS.GetAbsPath(_repo.FullPath, change.Path);
+                if (File.Exists(fullPath))
+                {
+                    Native.OS.OpenWithDefaultEditor(fullPath);
+                    return;
+                }
+
+                var path = !string.IsNullOrEmpty(change.OriginalPath) ? change.OriginalPath : change.Path;
+                var fileName = Path.GetFileNameWithoutExtension(path) ?? "";
+                var fileExt = Path.GetExtension(path) ?? "";
+                var tmpFile = Path.Combine(Path.GetTempPath(), $"{fileName}~HEAD{fileExt}");
+
+                await Commands.SaveRevisionFile
+                    .RunAsync(_repo.FullPath, "HEAD", path, tmpFile)
+                    .ConfigureAwait(false);
+
+                Native.OS.OpenWithDefaultEditor(tmpFile);
+                return;
+            }
+
+            UseExternalDiffTool(change, isUnstaged);
+        }
+
         public async Task ContinueMergeAsync()
         {
             if (_inProgressContext != null)

@@ -809,6 +809,15 @@ namespace SourceGit.Views
             this.FindAncestorOfType<Repository>()?.WorkingCopyView.OnChangeContextRequested(sender, e);
         }
 
+        private async void OnWorkingCopyChangeDoubleTapped(object sender, RoutedEventArgs e)
+        {
+            if (sender is ChangeCollectionView { DataContext: ViewModels.WorkingCopy vm, Selection: { HasFolder: false, Changes.Count: 1 } selection } view)
+            {
+                e.Handled = true;
+                await vm.OpenChangeOnDoubleClickAsync(selection.Changes[0], view.IsUnstagedChange);
+            }
+        }
+
         private void OnCommitListContextRequested(object sender, ContextRequestedEventArgs e)
         {
             var repoView = this.FindAncestorOfType<Repository>();

@@ -16,6 +16,14 @@ namespace SourceGit.Commands
             RaiseError = false;
         }
 
+        public IsBinary(string repo, Models.DiffOption option)
+        {
+            WorkingDirectory = repo;
+            Context = repo;
+            Args = $"diff --no-color --no-ext-diff --numstat {option}";
+            RaiseError = false;
+        }
+
         public async Task<bool> GetResultAsync()
         {
             var rs = await ReadToEndAsync().ConfigureAwait(false);
