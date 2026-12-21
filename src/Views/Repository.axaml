@@ -315,9 +315,13 @@
               </Grid.RowDefinitions>
 
               <!-- Repositories Switcher (Upper) -->
-              <Grid Grid.Row="0" RowDefinitions="Auto,*"
+              <Grid Grid.Row="0" RowDefinitions="Auto,Auto,*"
                     IsVisible="{Binding #ThisControl.IsRepositorySidebarVisible}">
-                <TextBox x:Name="RepositorySearchBox"
+                <TextBlock Grid.Row="0"
+                           Classes="group_header_label"
+                           Margin="8,6,8,0"
+                           Text="{DynamicResource Text.PageTabBar.Welcome.Title}"/>
+                <TextBox Grid.Row="1" x:Name="RepositorySearchBox"
                          Margin="4,6" CornerRadius="12" Height="24"
                          Watermark="{DynamicResource Text.Welcome.Search}"
                          TextChanged="OnRepositorySearchChanged">
@@ -327,7 +331,7 @@
                           Data="{StaticResource Icons.Search}"/>
                   </TextBox.InnerLeftContent>
                 </TextBox>
-                <ListBox x:Name="RepositoryList" Grid.Row="1"
+                <ListBox x:Name="RepositoryList" Grid.Row="2"
                          Background="Transparent"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                   <ListBox.Styles>
@@ -402,9 +406,13 @@
                             IsVisible="{Binding #ThisControl.IsRepositorySplitterVisible, Mode=OneWay}"/>
 
               <!-- Sidebar (Branches/Remotes/Tags/Submodules/Worktrees) -->
-              <Grid Grid.Row="2" RowDefinitions="Auto,*"
+              <Grid Grid.Row="2" RowDefinitions="Auto,Auto,*"
                     IsVisible="{Binding #ThisControl.IsNormalSidebarVisible, Mode=OneWay}">
-              <Grid Grid.Row="0" ColumnDefinitions="Auto,*">
+              <TextBlock Grid.Row="0"
+                         Classes="group_header_label"
+                         Margin="8,6,8,0"
+                         Text="{DynamicResource Text.CommandPalette.Branches}"/>
+              <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
                 <!-- Hide Sidebar -->
                 <ToggleButton Grid.Column="0"
                               Classes="sidebar_expander"
@@ -449,7 +457,7 @@
                 </TextBox>
               </Grid>
 
-              <Grid Grid.Row="1" x:Name="LeftSidebarGroups" Margin="0,4,0,0" RowDefinitions="Auto,Auto,28,Auto,28,Auto,28,Auto,28,Auto,28,Auto" SizeChanged="OnLeftSidebarSizeChanged">
+              <Grid Grid.Row="2" x:Name="LeftSidebarGroups" Margin="0,4,0,0" RowDefinitions="Auto,Auto,28,Auto,28,Auto,28,Auto,28,Auto,28,Auto" SizeChanged="OnLeftSidebarSizeChanged">
                 <!-- Pinned Branches -->
                 <ToggleButton Grid.Row="0" Classes="group_expander"
                               IsChecked="{Binding IsPinnedBranchGroupExpanded, Mode=TwoWay}"
