@@ -27,7 +27,7 @@
         </DataTemplate>
 
         <DataTemplate DataType="vm:Repository">
-          <v:Repository>
+          <v:Repository IsRepositorySidebarVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.IsRepositorySidebarVisible, Mode=TwoWay}">
             <v:Repository.IsCommitSearchPanelVisible>
               <MultiBinding Converter="{x:Static BoolConverters.And}">
                 <Binding Path="IsDashboardVisible"/>

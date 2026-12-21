@@ -67,7 +67,7 @@ namespace SourceGit.Views
                 if (SetAndRaise(IsRepositorySidebarVisibleProperty, ref _isRepositorySidebarVisible, value))
                 {
                     CalculateSidebarWidth();
-                    if (value)
+                    if (value && IsLoaded)
                     {
                         RefreshRepositoryList();
                         RepositorySearchBox.Focus();
@@ -221,9 +221,13 @@ namespace SourceGit.Views
 
         private void RefreshRepositoryList()
         {
+            var launcher = App.GetLauncher();
+            if (launcher == null)
+                return;
+
             var nodes = ViewModels.Preferences.Instance.RepositoryNodes;
             var filter = RepositorySearchBox.Text?.Trim();
-            var openTabs = App.GetLauncher().Pages
+            var openTabs = launcher.Pages
                 .Where(page => page.Data is ViewModels.Repository && page.Node.MatchesSearch(filter))
                 .Select(page => new RepositorySidebarEntry(page.Node, (ViewModels.Repository)page.Data))
                 .ToList();
