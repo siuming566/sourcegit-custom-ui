@@ -76,6 +76,76 @@ namespace SourceGit.Views
             }
         }
 
+        public static readonly DirectProperty<Repository, bool> IsRepositorySplitterVisibleProperty =
+            AvaloniaProperty.RegisterDirect<Repository, bool>(
+                nameof(IsRepositorySplitterVisible),
+                static o => o.IsRepositorySplitterVisible,
+                static (o, v) => o.IsRepositorySplitterVisible = v);
+
+        public bool IsRepositorySplitterVisible
+        {
+            get => _isRepositorySplitterVisible;
+            set => SetAndRaise(IsRepositorySplitterVisibleProperty, ref _isRepositorySplitterVisible, value);
+        }
+
+        public static readonly DirectProperty<Repository, double> RepositorySidebarMinHeightProperty =
+            AvaloniaProperty.RegisterDirect<Repository, double>(
+                nameof(RepositorySidebarMinHeight),
+                static o => o.RepositorySidebarMinHeight,
+                static (o, v) => o.RepositorySidebarMinHeight = v);
+
+        public double RepositorySidebarMinHeight
+        {
+            get => _repositorySidebarMinHeight;
+            set => SetAndRaise(RepositorySidebarMinHeightProperty, ref _repositorySidebarMinHeight, value);
+        }
+
+        public static readonly DirectProperty<Repository, GridLength> RepositorySidebarHeightProperty =
+            AvaloniaProperty.RegisterDirect<Repository, GridLength>(
+                nameof(RepositorySidebarHeight),
+                static o => o.RepositorySidebarHeight,
+                static (o, v) => o.RepositorySidebarHeight = v);
+
+        public GridLength RepositorySidebarHeight
+        {
+            get => _repositorySidebarHeight;
+            set
+            {
+                if (SetAndRaise(RepositorySidebarHeightProperty, ref _repositorySidebarHeight, value) &&
+                    _isRepositorySidebarVisible &&
+                    (_isNormalSidebarVisible || _isCommitSearchPanelVisible) &&
+                    value.IsAbsolute &&
+                    value.Value > 0)
+                {
+                    ViewModels.Preferences.Instance.Layout.RepositorySwitcherHeight = value.Value;
+                }
+            }
+        }
+
+        public static readonly DirectProperty<Repository, double> LowerSidebarMinHeightProperty =
+            AvaloniaProperty.RegisterDirect<Repository, double>(
+                nameof(LowerSidebarMinHeight),
+                static o => o.LowerSidebarMinHeight,
+                static (o, v) => o.LowerSidebarMinHeight = v);
+
+        public double LowerSidebarMinHeight
+        {
+            get => _lowerSidebarMinHeight;
+            set => SetAndRaise(LowerSidebarMinHeightProperty, ref _lowerSidebarMinHeight, value);
+        }
+
+        public static readonly DirectProperty<Repository, GridLength> LowerSidebarHeightProperty =
+            AvaloniaProperty.RegisterDirect<Repository, GridLength>(
+                nameof(LowerSidebarHeight),
+                static o => o.LowerSidebarHeight,
+                static (o, v) => o.LowerSidebarHeight = v);
+
+        public GridLength LowerSidebarHeight
+        {
+            get => _lowerSidebarHeight;
+            set => SetAndRaise(LowerSidebarHeightProperty, ref _lowerSidebarHeight, value);
+        }
+
         public static readonly DirectProperty<Repository, double> SidebarMinWidthProperty =
             AvaloniaProperty.RegisterDirect<Repository, double>(
                 nameof(SidebarMinWidth),
@@ -102,7 +172,7 @@ namespace SourceGit.Views
                 if (SetAndRaise(SidebarWidthProperty, ref _sidebarWidth, value))
                 {
                     var layout = ViewModels.Preferences.Instance.Layout;
-                    if (_isCommitSearchPanelVisible && !_isRepositorySidebarVisible)
+                    if (_isCommitSearchPanelVisible)
                         layout.RepositorySearchCommitWidth = value.Value;
                     else if (_isNormalSidebarVisible || _isRepositorySidebarVisible)
                         layout.RepositorySidebarWidth = value.Value;
@@ -125,6 +195,7 @@ namespace SourceGit.Views
             if (_isRepositorySidebarVisible)
                 RefreshRepositoryList();
 
+            UpdateSidebarSplitLayout();
             UpdateLeftSidebarLayout();
         }
 
@@ -169,7 +240,6 @@ namespace SourceGit.Views
         {
             if (sender is Button { DataContext: RepositorySidebarEntry entry })
             {
-                IsRepositorySidebarVisible = false;
                 App.GetLauncher().OpenRepositoryInTab(entry.Node, null);
             }
         }
@@ -637,7 +707,7 @@ namespace SourceGit.Views
         private void CalculateSidebarWidth()
         {
             var layout = ViewModels.Preferences.Instance.Layout;
-            if (_isCommitSearchPanelVisible && !_isRepositorySidebarVisible)
+            if (_isCommitSearchPanelVisible)
             {
                 SidebarMinWidth = 200;
                 SidebarWidth = new GridLength(layout.RepositorySearchCommitWidth, GridUnitType.Pixel);
@@ -652,11 +722,57 @@ namespace SourceGit.Views
                 SidebarMinWidth = 0;
                 SidebarWidth = new GridLength(0, GridUnitType.Pixel);
             }
+
+            UpdateSidebarSplitLayout();
+        }
+
+        private void UpdateSidebarSplitLayout()
+        {
+            var hasLower = _isNormalSidebarVisible || _isCommitSearchPanelVisible;
+            if (_isRepositorySidebarVisible && hasLower)
+            {
+                IsRepositorySplitterVisible = true;
+                RepositorySidebarMinHeight = 100;
+                LowerSidebarMinHeight = 120;
+                RepositorySidebarHeight = new GridLength(
+                    Math.Max(100, ViewModels.Preferences.Instance.Layout.RepositorySwitcherHeight),
+                    GridUnitType.Pixel);
+                LowerSidebarHeight = new GridLength(1, GridUnitType.Star);
+            }
+            else if (_isRepositorySidebarVisible)
+            {
+                IsRepositorySplitterVisible = false;
+                RepositorySidebarMinHeight = 0;
+                LowerSidebarMinHeight = 0;
+                RepositorySidebarHeight = new GridLength(1, GridUnitType.Star);
+                LowerSidebarHeight = new GridLength(0, GridUnitType.Pixel);
+            }
+            else if (hasLower)
+            {
+                IsRepositorySplitterVisible = false;
+                RepositorySidebarMinHeight = 0;
+                LowerSidebarMinHeight = 0;
+                RepositorySidebarHeight = new GridLength(0, GridUnitType.Pixel);
+                LowerSidebarHeight = new GridLength(1, GridUnitType.Star);
+            }
+            else
+            {
+                IsRepositorySplitterVisible = false;
+                RepositorySidebarMinHeight = 0;
+                LowerSidebarMinHeight = 0;
+                RepositorySidebarHeight = new GridLength(0, GridUnitType.Pixel);
+                LowerSidebarHeight = new GridLength(0, GridUnitType.Pixel);
+            }
         }
 
         private bool _isRepositorySidebarVisible;
         private bool _isNormalSidebarVisible = true;
         private bool _isCommitSearchPanelVisible = false;
+        private bool _isRepositorySplitterVisible = false;
+        private double _repositorySidebarMinHeight = 0;
+        private GridLength _repositorySidebarHeight = new GridLength(0, GridUnitType.Pixel);
+        private double _lowerSidebarMinHeight = 0;
+        private GridLength _lowerSidebarHeight = new GridLength(1, GridUnitType.Star);
         private double _sidebarMinWidth = 200;
         private GridLength _sidebarWidth;
     }

@@ -47,6 +47,12 @@ namespace SourceGit.ViewModels
             set;
         } = 250;
 
+        public double RepositorySwitcherHeight
+        {
+            get;
+            set;
+        } = 220;
+
         public bool IsSidebarCollapsedInLocalChanges
         {
             get => _isSidebarCollapsedInLocalChanges;
