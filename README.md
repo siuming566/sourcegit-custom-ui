@@ -1,10 +1,11 @@
-> **Note:** This is a personal custom-UI fork of [SourceGit](https://github.com/sourcegit-scm/sourcegit) (currently based on `2026.25`, branch `custom-ui`).
+> **Note:** This is a personal custom-UI fork of [SourceGit](https://github.com/sourcegit-scm/sourcegit) (currently based on `2026.26`, branch `custom-ui`).
 
 ## What's Changed in This Fork
 
 - **Uncommitted Changes in Commit Graph:** Shows an **Uncommitted Changes (n)** row at the top of the commit history when the working tree is dirty, auto-selects it on first load, and includes staged/unstaged file menus plus a **Local Changes** shortcut.
 - **External Diff on Double-Click:** Double-clicking a file in commit details opens its diff in the configured external diff tool.
-- **Repositories Quick Switcher:** Click the bookmark icon above Dashboard for a searchable, single-click repository list ordered by open tabs (with uncommitted-file counts).
+- **Repositories Quick Switcher:** Click the bookmark icon above Dashboard for a searchable, single-click repository list ordered by open tabs (with uncommitted-file counts and ahead/behind tracking status). Unopened repositories use muted italic text, and the top-left Tabs button is replaced with a window-drag handle.
+- **Huge Diff Guard:** Skips loading text diffs over 5 MB by default to keep the UI responsive, with a **Show Anyway** button to load that file on demand (from upstream PR #2869).
 - **Pinned Branches:** Pin or unpin local and remote branches so they stay visible under **Pinned Branches** during search and remain in the commit graph even when their group is hidden.
 - **Layout & Typography:** Toolbar actions align with the branch-tree divider; commit graph lane spacing is widened by 50%; headings and tabs use semibold sentence case.
 - **Faster Startup:** Defers `git --version`, external tool discovery, inactive tab restoration, and background repository refreshes until after the window opens.
