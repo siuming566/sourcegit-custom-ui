@@ -59,6 +59,12 @@ namespace SourceGit.ViewModels
             set => SetProperty(ref _isSidebarCollapsedInLocalChanges, value);
         }
 
+        public bool IsRepositorySidebarVisible
+        {
+            get => _isRepositorySidebarVisible;
+            set => SetProperty(ref _isRepositorySidebarVisible, value);
+        }
+
         public GridLength WorkingCopyLeftWidth
         {
             get => _workingCopyLeftWidth;
@@ -88,5 +94,6 @@ namespace SourceGit.ViewModels
         private GridLength _commitDetailChangesLeftWidth = new GridLength(256, GridUnitType.Pixel);
         private GridLength _commitDetailFilesLeftWidth = new GridLength(256, GridUnitType.Pixel);
         private bool _isSidebarCollapsedInLocalChanges = false;
+        private bool _isRepositorySidebarVisible = false;
     }
 }
