@@ -1,4 +1,4 @@
-> **Note:** This is a personal custom-UI fork of [SourceGit](https://github.com/sourcegit-scm/sourcegit) (currently based on `2026.26`, branch `custom-ui`).
+> **Note:** This is a personal better-UI fork of [SourceGit](https://github.com/sourcegit-scm/sourcegit) (currently based on `2026.26`, branch `better-ui`).
 
 ## What's Changed in This Fork
 
@@ -10,7 +10,7 @@
 - **Layout & Typography:** Toolbar actions align with the branch-tree divider; commit graph lane spacing is widened by 50%; headings and tabs use semibold sentence case.
 - **Faster Startup:** Defers `git --version`, external tool discovery, inactive tab restoration, and background repository refreshes until after the window opens.
 
-Prebuilt Windows x64 (NativeAOT) binaries are available on the [Releases](https://github.com/siuming566/sourcegit-custom-ui/releases) page.
+Prebuilt Windows x64 (NativeAOT) binaries are available on the [Releases](https://github.com/siuming566/sourcegit-better-ui/releases) page.
 
 ---
 
